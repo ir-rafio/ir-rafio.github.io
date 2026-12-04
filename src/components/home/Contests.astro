@@ -1,0 +1,259 @@
+---
+import SectionHeading from '@/components/ui/SectionHeading.astro';
+import Icon from '@/components/ui/Icon.astro';
+import Logo from '@/components/ui/Logo.astro';
+import { authoredCount, codeforces, homeJudged, judged, participations } from '@/data/contests';
+
+const played = participations.filter((p) => p.featured);
+const findJudged = (name: string) => {
+  const j = judged.find((c) => c.name === name);
+  if (!j) throw new Error(`homeJudged: no judged contest named "${name}"`);
+  return j;
+};
+
+const set = homeJudged.map((entry) => {
+  if (typeof entry === 'string') {
+    const j = findJudged(entry);
+    return { name: j.name, prefix: '', date: j.date, roles: j.roles, problems: j.authored.length };
+  }
+  const items = entry.contests.map((c) => findJudged(c.name));
+  const first = items[0].date;
+  const last = items.at(-1)!.date;
+  const [firstMonth, firstYear] = first.split(' ');
+  const date =
+    first === last ? first : firstYear === last.split(' ')[1] ? `${firstMonth} - ${last}` : `${first} - ${last}`;
+  return {
+    name: entry.title,
+    prefix: `${entry.contests.map((c) => c.label).join(' + ')} · `,
+    date,
+    roles: [...new Set(items.flatMap((j) => j.roles))],
+    problems: items.reduce((n, j) => n + j.authored.length, 0),
+  };
+});
+const setterCount = judged.length;
+---
+
+<section id="contests" data-section="Contests" class="section container">
+  <SectionHeading title="Programming Contests" href="/contests/" />
+
+  <div class="cols">
+    <div class="col">
+      <h3 class="col-title"><Icon name="lucide:swords" /> As a contestant</h3>
+
+      <a class="card cf" href={codeforces.url} target="_blank" rel="noopener">
+        <Logo logo="codeforces" alt="Codeforces logo" size={52} />
+        <div class="cf-body">
+          <span class="eyebrow">Codeforces · @{codeforces.handle}</span>
+          <strong class="cf-rank">{codeforces.rank}</strong>
+          <div class="cf-stats">
+            <span><b>{codeforces.maxRating}</b> max rating</span>
+            <span><b>{codeforces.solved}</b> problems solved</span>
+          </div>
+        </div>
+        <Icon name="lucide:arrow-up-right" class="go" />
+      </a>
+
+      <ul class="list">
+        {
+          played.map((p) => (
+            <li class="card row">
+              <div>
+                <h4>{p.name}</h4>
+                {p.highlights.length > 0 && <p>{p.highlights.join(' · ')}</p>}
+              </div>
+              <div class="rank">
+                <strong>{p.rank}</strong>
+                {p.field && <span>of {p.field}</span>}
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <div class="col">
+      <h3 class="col-title"><Icon name="lucide:gavel" /> As a setter, judge and coordinator</h3>
+      <div class="card stat-row">
+        <div>
+          <strong>{setterCount}+</strong>
+          <span>contests set, tested or coordinated</span>
+        </div>
+        <div>
+          <strong>{authoredCount}+</strong>
+          <span>original problems written</span>
+        </div>
+      </div>
+      <ul class="list">
+        {
+          set.map((j) => (
+            <li class="card row">
+              <div>
+                <h4>{j.name}</h4>
+                <p>{j.prefix}{j.date}{j.problems > 0 && ` · ${j.problems} ${j.problems > 1 ? 'problems' : 'problem'} written`}</p>
+              </div>
+              <div class="roles">
+                {j.roles.map((r) => (
+                  <span class="chip accent">{r}</span>
+                ))}
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+
+</section>
+
+<style>
+  .cols {
+    display: grid;
+    gap: 36px;
+    margin-top: var(--heading-gap);
+  }
+
+  .col-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: var(--fs-xl);
+    margin-bottom: 16px;
+  }
+
+  .col-title :global(.icon) {
+    color: var(--accent);
+  }
+
+  .cf {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: var(--card-pad);
+    color: inherit;
+  }
+
+  .cf:hover {
+    text-decoration: none;
+    border-color: var(--accent-bright);
+  }
+
+  .cf-body {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .cf-rank {
+    display: block;
+    margin-top: 4px;
+    font-size: var(--fs-2xl);
+    letter-spacing: -0.03em;
+    color: #1f8acb;
+  }
+
+  :global([data-theme='dark']) .cf-rank {
+    color: #5fb6ea;
+  }
+
+  .cf-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    margin-top: 4px;
+    font-size: var(--fs-sm);
+    color: var(--muted);
+  }
+
+  .cf-stats b {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .cf :global(.go) {
+    color: var(--muted);
+  }
+
+  .list {
+    display: grid;
+    gap: 12px;
+    margin-top: 12px;
+    list-style: none;
+  }
+
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px 20px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  h4 {
+    font-size: var(--fs-base);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .row p {
+    margin-top: 4px;
+    font-size: var(--fs-xs);
+    color: var(--muted);
+  }
+
+  .rank {
+    display: grid;
+    justify-items: end;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  .rank strong {
+    font-size: var(--fs-lg);
+    color: var(--accent);
+  }
+
+  .rank span {
+    font-size: var(--fs-2xs);
+    color: var(--muted);
+  }
+
+  .roles {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  .stat-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding: 16px 20px;
+  }
+
+  .stat-row div {
+    display: grid;
+  }
+
+  .stat-row div + div {
+    padding-left: 20px;
+    border-left: 1px solid var(--border);
+  }
+
+  .stat-row strong {
+    font-size: var(--fs-3xl);
+    letter-spacing: -0.03em;
+  }
+
+  .stat-row span {
+    font-size: var(--fs-xs);
+    color: var(--muted);
+  }
+
+
+  @media (min-width: 900px) {
+    .cols {
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+    }
+  }
+</style>

@@ -1,0 +1,187 @@
+---
+import SectionHeading from '@/components/ui/SectionHeading.astro';
+import Icon from '@/components/ui/Icon.astro';
+import Tag from '@/components/blog/Tag.astro';
+import { excerpt, formatDate, getBlogs } from '@/lib/blog';
+import { highlightedBlog } from '@/data/site';
+
+const blogs = await getBlogs();
+const featured = blogs.find((b) => b.id === highlightedBlog) ?? blogs[0];
+const others = blogs.filter((b) => b !== featured).slice(0, 4);
+---
+
+<section id="blogs" data-section="Blogs" class="section container">
+  <SectionHeading title="Personal Blogs" href="/blog/" />
+
+
+  <div class="layout">
+    {
+      featured && (
+        <a class="card feature" href={`/blog/${featured.id}/`} aria-labelledby="featured-blog-title">
+          <Icon name="lucide:arrow-up-right" class="feature-go" size={22} />
+          <h3 id="featured-blog-title">{featured.data.title}</h3>
+          {featured.data.tags.length > 0 && (
+            <div class="feature-tags">
+              {featured.data.tags.map((t) => (
+                <Tag tag={t} />
+              ))}
+            </div>
+          )}
+          <p>{excerpt(featured, 400)}</p>
+        </a>
+      )
+    }
+    <div class="card list">
+      <div class="list-head">
+        <span class="eyebrow">More blogs</span>
+        <span class="eyebrow">{blogs.length} in total</span>
+      </div>
+      {
+        others.map((b) => (
+          <a class="row" href={`/blog/${b.id}/`}>
+            <div>
+              <h4>{b.data.title}</h4>
+              <div class="row-meta">
+                <time datetime={b.data.date.toISOString()}>{formatDate(b.data.date, 'short')}</time>
+                {b.data.tags.map((t) => (
+                  <Tag tag={t} />
+                ))}
+              </div>
+            </div>
+            <Icon name="lucide:arrow-up-right" class="go" />
+          </a>
+        ))
+      }
+      <a class="row all" href="/blog/">
+        <div>
+          <h4>Blog archive</h4>
+        </div>
+        <Icon name="lucide:arrow-right" class="go" />
+      </a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .layout {
+    display: grid;
+    gap: var(--card-gap);
+    margin-top: var(--heading-gap);
+  }
+
+  .feature {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 320px;
+    padding: var(--card-pad-lg);
+    color: inherit;
+    background:
+      radial-gradient(120% 90% at 100% 0%, var(--accent-soft), transparent 60%),
+      radial-gradient(90% 70% at 0% 100%, var(--pink-soft), transparent 60%),
+      var(--surface);
+    transition: border-color 0.15s;
+  }
+
+  .feature:hover {
+    text-decoration: none;
+    border-color: var(--accent-bright);
+  }
+
+  .feature h3 {
+    padding-right: var(--space-8);
+    font-size: var(--fs-h1);
+    letter-spacing: -0.045em;
+    transition: color 0.15s;
+  }
+
+  .feature:hover h3 {
+    color: var(--accent);
+  }
+
+  .feature :global(.feature-go) {
+    position: absolute;
+    top: var(--card-pad-lg);
+    right: var(--card-pad-lg);
+    color: var(--muted);
+    transition: color 0.15s, transform 0.15s;
+  }
+
+  .feature:hover :global(.feature-go) {
+    color: var(--accent);
+    transform: translate(2px, -2px);
+  }
+
+  .feature-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .feature p {
+    margin-top: 12px;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+
+  .list {
+    padding: 8px var(--card-pad);
+  }
+
+  .list-head {
+    display: flex;
+    justify-content: space-between;
+    padding: 16px 0;
+  }
+
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px 0;
+    border-top: 1px solid var(--border);
+    color: inherit;
+  }
+
+  .row:hover {
+    text-decoration: none;
+  }
+
+  .row:hover h4 {
+    color: var(--accent);
+  }
+
+  h4 {
+    font-size: var(--fs-base);
+    letter-spacing: -0.02em;
+    transition: color 0.15s;
+  }
+
+  .row-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+    font-size: var(--fs-xs);
+    color: var(--muted);
+  }
+
+  .all p {
+    margin-top: 4px;
+    font-size: var(--fs-xs);
+    color: var(--muted);
+  }
+
+  .row :global(.go) {
+    color: var(--muted);
+  }
+
+  @media (min-width: 900px) {
+    .layout {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    }
+  }
+</style>

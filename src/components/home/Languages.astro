@@ -1,0 +1,82 @@
+---
+import SectionHeading from '@/components/ui/SectionHeading.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { languages } from '@/data/languages';
+---
+
+<section id="languages" data-section="Languages" class="section container">
+  <SectionHeading title="Languages" />
+  <div class="grid-2">
+    {
+      languages.map((l) => (
+        <article class="card lang">
+          <div class="head">
+            <span class="logo-box icon-only">
+              <Icon name="lucide:languages" size={22} />
+            </span>
+            <div>
+              <h3>{l.name}</h3>
+              <p class="level">{l.proficiency}</p>
+            </div>
+          </div>
+          {l.tests?.map((t) => (
+            <p class="test">
+              <span class="eyebrow">{t.name}</span>
+              <span class="result">{t.result}</span>
+              <span class="date">{t.date}</span>
+            </p>
+          ))}
+        </article>
+      ))
+    }
+  </div>
+</section>
+
+<style>
+  .lang {
+    padding: var(--card-pad);
+  }
+
+  .head {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .head .logo-box {
+    width: 48px;
+    height: 48px;
+  }
+
+  h3 {
+    font-size: var(--fs-lg);
+    letter-spacing: -0.02em;
+  }
+
+  .level {
+    margin-top: 4px;
+    font-size: var(--fs-md);
+    font-weight: 500;
+    color: var(--accent);
+  }
+
+  .test {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 12px;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    font-size: var(--fs-sm);
+  }
+
+  .result {
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .date {
+    color: var(--muted);
+  }
+</style>
