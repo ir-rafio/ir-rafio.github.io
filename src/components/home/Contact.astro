@@ -1,0 +1,85 @@
+---
+import Icon from '@/components/ui/Icon.astro';
+import SectionHeading from '@/components/ui/SectionHeading.astro';
+import { site } from '@/data/site';
+---
+
+<section id="contact" data-section="Contact" class="section container contact-section">
+  <div class="contact">
+    <div class="top">
+      <div>
+        <SectionHeading title="Contact Me" />
+        <p class="section-intro">
+          If you are interested in talking about research, teaching or programming contests, feel free to reach out.
+          Collaborations and other questions are also welcome.
+        </p>
+      </div>
+      <a class="email" href={`mailto:${site.email}`}>
+        <span>{site.email}</span>
+        <span class="arrow"><Icon name="lucide:arrow-up-right" /></span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .contact-section {
+    padding-top: calc(var(--section-gap) / 2);
+  }
+
+  .contact {
+    padding-top: calc(var(--section-gap) / 2 - 1px);
+    border-top: 1px solid var(--border);
+  }
+
+  .top {
+    display: grid;
+    gap: 24px;
+  }
+
+  .email {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px 0;
+    border-block: 1px solid var(--border);
+    font-size: clamp(1.05rem, 2.6vw, 1.9rem);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    overflow-wrap: anywhere;
+  }
+
+  .email:hover {
+    text-decoration: none;
+    color: var(--accent);
+  }
+
+  .arrow {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    border-radius: 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    font-size: var(--fs-lg);
+  }
+
+  .email:hover .arrow {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-contrast);
+  }
+
+  @media (min-width: 900px) {
+    .top {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+      gap: 48px;
+      align-items: end;
+    }
+  }
+</style>

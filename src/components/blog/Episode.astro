@@ -1,0 +1,36 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  title: string;
+  image: ImageMetadata;
+}
+
+const { title, image } = Astro.props;
+
+const MAX_W = 640;
+const MAX_H = 400;
+const width = Math.round(Math.min(MAX_W, (MAX_H * image.width) / image.height, image.width));
+---
+
+<h2 class="episode-title">{title}</h2>
+<a class="episode-shot" href={image.src} target="_blank" rel="noopener" style={`width: ${width}px; max-width: 100%`}>
+  <Image src={image} alt={title.replace(/^#\d+\s*/, "")} width={1200} loading="lazy" />
+</a>
+
+<style>
+  .episode-title {
+    text-align: center;
+  }
+
+  .episode-shot {
+    display: block;
+  }
+
+  .episode-shot :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+</style>
